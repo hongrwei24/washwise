@@ -54,9 +54,9 @@ header{background:var(--beige);color:var(--brown);padding:18px max(5vw,16px) 0}
 .filters button[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.pic{aspect-ratio:4/5;background:#fff;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:18px;border-bottom:1px solid var(--line)}
-.pic img{position:relative;z-index:1;max-width:100%;max-height:100%;object-fit:contain;display:block;transition:transform .4s}
-.card:hover .pic img{transform:scale(1.04)}
+.pic{position:relative;width:100%;height:0;padding-bottom:125%;background:#fff;overflow:hidden;border-bottom:1px solid var(--line)}
+.pic img{position:absolute;z-index:1;top:18px;left:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;object-position:center;display:block}
+
 .pic svg{height:78%;width:auto;filter:drop-shadow(0 10px 8px rgba(60,40,30,.18))}
 .tag{position:absolute;z-index:2;top:12px;left:12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.9);color:var(--brown);border-radius:99px;padding:3px 10px}
 .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -213,7 +213,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
      <label>Preferred delivery date<input class="f" name="date" type="date"></label>
      <label>Notes<textarea name="notes" placeholder="e.g. TIN for invoice, landmark, best time to call"></textarea></label>
      <p class="err" id="err" role="alert"></p>
-     <p class="note">Prices exclude 12% VAT. Shipping is quoted separately based on your location and order size.</p>
+     <p class="note">Prices exclude 12% VAT. Shipping is quoted separately. Online orders require full payment before delivery.</p>
      <button class="cta" style="margin:0" type="submit">Place order</button>
     </form>
    </aside>
@@ -250,7 +250,7 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 
 <footer class="band" id="contact">
  <div class="in foot">
-  <div><h3>Payment terms</h3><p>50% upon order confirmation, balance before delivery. Prices exclude 12% VAT; shipping quoted separately.</p></div>
+  <div><h3>Payment terms</h3><p>Online orders are paid in full. After you order, we confirm stock and the delivery fee and send you an invoice. Your order ships once full payment is received. Prices exclude 12% VAT.</p></div>
   <div><h3>Contact us</h3><p>Hong Rwei International Inc.<br>Subic Bay Freeport Zone, Philippines<br>Tel +63-472226124 · hongrwei24@gmail.com</p></div>
  </div>
 </footer>
@@ -375,12 +375,12 @@ $('form').addEventListener('submit',async e=>{
  lastText = `WASHWISE ORDER ${no}\nDate: ${d.toLocaleString('en-PH')}\n\n`+
   (f.company?`Company: ${f.company}\n`:'')+`Contact: ${f.name}\nMobile: ${f.phone}\n`+(f.email?`Email: ${f.email}\n`:'')+`Deliver to: ${f.address}\n`+(f.date?`Preferred date: ${f.date}\n`:'')+(f.notes?`Notes: ${f.notes}\n`:'')+
   `\nITEMS\n`+lines.map(l=>`- ${l.product} ${l.size} × ${l.qty} @ ${pesoF(l.price)} = ${pesoF(l.amount)}`).join('\n')+
-  `\n\nSubtotal: ${pesoF(t.sub)}\nVAT 12%: ${pesoF(t.vat)}\nTOTAL: ${pesoF(t.total)}\n(Shipping to be quoted separately)`;
+  `\n\nSubtotal: ${pesoF(t.sub)}\nVAT 12%: ${pesoF(t.vat)}\nTOTAL: ${pesoF(t.total)}\n(Shipping to be quoted separately. Full payment required before delivery.)`;
  let sent=false;
  if(ENDPOINT){ try{ await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({orderNo:no,...f,items:lines,subtotal:t.sub,vat:t.vat,total:t.total})}); sent=true; }catch(err){ sent=false; } }
  $('ono').textContent=no;
  $('doneT').textContent = sent ? 'Order received' : 'Order ready to send';
- $('doneMsg').textContent = sent ? 'Thank you! We have your order and will contact you to confirm stock, delivery fee and payment.' : 'Please email or copy this order to us so we can confirm stock, delivery fee and payment.';
+ $('doneMsg').textContent = sent ? 'Thank you! We will confirm stock and the delivery fee, then send you an invoice. Your order ships once full payment is received.' : 'Please email or copy this order to us. We will confirm stock and the delivery fee, then send you an invoice. Your order ships once full payment is received.';
  $('summary').textContent=lastText;
  $('mail').href=`mailto:${EMAIL}?subject=${encodeURIComponent('WASHWISE Order '+no)}&body=${encodeURIComponent(lastText)}`;
  $('done').classList.add('on'); cartEl.classList.remove('open');
